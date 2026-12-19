@@ -1,0 +1,424 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduMate AI｜幼兒教學情境模擬</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, "Noto Sans TC", sans-serif;
+    background: #f5f7f2;
+    color: #34443b;
+}
+
+header {
+    background: #718c78;
+    color: white;
+    padding: 25px 8%;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+header p {
+    margin-bottom: 0;
+    opacity: 0.9;
+}
+
+.container {
+    max-width: 900px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px #0000000c;
+}
+
+h2 { color: #58745e; margin-top: 0; }
+
+label {
+    display: block;
+    margin: 18px 0 8px;
+    font-weight: bold;
+}
+
+select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd7cc;
+    border-radius: 9px;
+    font-size: 15px;
+    background: white;
+    font-family: inherit;
+}
+
+textarea { resize: vertical; }
+
+button {
+    background: #718c78;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 12px 22px;
+    margin: 10px 8px 0 0;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:hover { background: #58745e; }
+
+button:disabled {
+    background: #aab6ac;
+    cursor: not-allowed;
+}
+
+#scenario, #chat, #feedback {
+    display: none;
+}
+
+.message {
+    background: #edf3ed;
+    padding: 15px;
+    border-radius: 12px;
+    margin: 12px 0;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+.teacher { background: #f5eee3; }
+
+.small {
+    color: #78877d;
+    font-size: 13px;
+}
+
+.status {
+    color: #58745e;
+    font-size: 14px;
+    margin-top: 12px;
+}
+
+.feedback-content {
+    line-height: 1.9;
+    white-space: pre-wrap;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #87948a;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌱 EduMate AI</h1>
+    <p>幼兒教學情境模擬與智慧應變助理</p>
+</header>
+
+<div class="container">
+
+    <section class="card">
+        <h2>歡迎來到 EduMate AI</h2>
+        <p>
+            透過模擬真實幼兒園情境，練習教師的溝通與引導能力。
+            在成為教師之前，先學會理解孩子的想法。
+        </p>
+        <p class="small">適用對象：幼兒教育相關科系學生與教學實習者</p>
+    </section>
+
+    <section class="card" id="setup">
+        <h2>① 設定教學情境</h2>
+
+        <label>幼兒年齡</label>
+        <select id="age">
+            <option>3歲</option>
+            <option>4歲</option>
+            <option>5歲</option>
+            <option>6歲</option>
+        </select>
+
+        <label>教學情境</label>
+        <select id="situation">
+            <option value="refuse">幼兒不願意參與團體活動</option>
+            <option value="conflict">幼兒與同伴發生爭執</option>
+            <option value="emotion">幼兒因挫折而情緒低落</option>
+            <option value="distract">幼兒上課容易分心</option>
+        </select>
+
+        <label>幼兒特質</label>
+        <select id="trait">
+            <option>害羞內向</option>
+            <option>活潑好動</option>
+            <option>情緒敏感</option>
+            <option>堅持己見</option>
+        </select>
+
+        <button id="startButton" onclick="startScenario()">開始模擬</button>
+    </section>
+
+    <section class="card" id="scenario">
+        <h2>② 教學情境</h2>
+        <p id="description"></p>
+        <div class="message" id="child"></div>
+        <p>現在請你扮演老師，試著回應孩子。</p>
+
+        <textarea id="answer" rows="4"
+        placeholder="輸入你想對孩子說的話……"></textarea>
+
+        <button id="sendButton" onclick="sendAnswer()">送出回應</button>
+        <p class="status" id="firstStatus"></p>
+    </section>
+
+    <section class="card" id="chat">
+        <h2>③ 情境互動</h2>
+        <p class="small">AI 將根據幼兒的年齡、特質與先前對話，即時產生回應。</p>
+
+        <div id="conversation"></div>
+
+        <textarea id="nextAnswer" rows="3"
+        placeholder="繼續和孩子對話……"></textarea>
+
+        <button id="continueButton" onclick="continueChat()">繼續對話</button>
+        <button id="feedbackButton" onclick="getFeedback()">結束模擬，查看教學回饋</button>
+
+        <p class="status" id="chatStatus"></p>
+    </section>
+
+    <section class="card" id="feedback">
+        <h2>④ AI 教學回饋</h2>
+        <p class="small">以下內容由 AI 根據本次完整對話產生，作為學習參考。</p>
+        <div id="result" class="feedback-content"></div>
+        <button onclick="location.reload()">重新開始</button>
+    </section>
+
+</div>
+
+<footer>
+    EduMate AI｜讓每一次練習，都成為理解孩子的開始。
+</footer>
+
+<script>
+let currentSituation = "";
+let conversationHistory = [];
+
+const situations = {
+    refuse: {
+        description: "今天老師安排了團體美勞活動，但有一位幼兒一直坐在旁邊，不願意加入。",
+        child: "我不要玩！我不想跟大家一起做！"
+    },
+    conflict: {
+        description: "兩位幼兒同時想玩同一個玩具，其中一位幼兒開始生氣。",
+        child: "那是我先拿到的！你不可以搶我的！"
+    },
+    emotion: {
+        description: "幼兒在積木活動中一直無法完成作品，開始感到挫折。",
+        child: "我不會！我都做不好！"
+    },
+    distract: {
+        description: "老師正在進行團體教學，但有一位幼兒一直東張西望，沒有參與活動。",
+        child: "老師！你看那邊！我想玩那個！"
+    }
+};
+
+
+// 開始情境
+function startScenario() {
+    currentSituation = document.getElementById("situation").value;
+
+    const data = situations[currentSituation];
+
+    conversationHistory = [
+        { role: "child", text: data.child }
+    ];
+
+    document.getElementById("description").innerText = data.description;
+    document.getElementById("child").innerText = "幼兒：「" + data.child + "」";
+
+    document.getElementById("setup").style.display = "none";
+    document.getElementById("scenario").style.display = "block";
+}
+
+
+// 呼叫後端 AI
+async function askAI(message, history) {
+    const response = await fetch("/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            age: document.getElementById("age").value,
+            trait: document.getElementById("trait").value,
+            situation: situations[currentSituation].description,
+            history: history,
+            message: message
+        })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "AI 回應失敗");
+    }
+
+    return data.reply;
+}
+
+
+// 顯示對話
+function renderConversation() {
+    const container = document.getElementById("conversation");
+    container.innerHTML = "";
+
+    conversationHistory.forEach(item => {
+        const message = document.createElement("div");
+        message.className = item.role === "teacher"
+            ? "message teacher"
+            : "message";
+
+        message.textContent =
+            (item.role === "teacher" ? "老師：" : "幼兒：") + item.text;
+
+        container.appendChild(message);
+    });
+}
+
+
+// 第一次送出老師的回應
+async function sendAnswer() {
+    const answer = document.getElementById("answer").value.trim();
+    const button = document.getElementById("sendButton");
+    const status = document.getElementById("firstStatus");
+
+    if (!answer) {
+        alert("請先輸入你想對孩子說的話！");
+        return;
+    }
+
+    button.disabled = true;
+    status.innerText = "AI 正在思考中，請稍候……";
+
+    try {
+        const reply = await askAI(answer, [...conversationHistory]);
+
+        conversationHistory.push(
+            { role: "teacher", text: answer },
+            { role: "child", text: reply }
+        );
+
+        renderConversation();
+
+        document.getElementById("scenario").style.display = "none";
+        document.getElementById("chat").style.display = "block";
+        document.getElementById("answer").value = "";
+        status.innerText = "";
+
+    } catch (error) {
+        console.error(error);
+        status.innerText = "連線失敗，請確認後端是否正常啟動，再試一次。";
+    } finally {
+        button.disabled = false;
+    }
+}
+
+
+// 繼續對話
+async function continueChat() {
+    const answer = document.getElementById("nextAnswer").value.trim();
+    const button = document.getElementById("continueButton");
+    const status = document.getElementById("chatStatus");
+
+    if (!answer) {
+        alert("請先輸入回應！");
+        return;
+    }
+
+    button.disabled = true;
+    status.innerText = "AI 正在思考中，請稍候……";
+
+    try {
+        const reply = await askAI(answer, [...conversationHistory]);
+
+        conversationHistory.push(
+            { role: "teacher", text: answer },
+            { role: "child", text: reply }
+        );
+
+        renderConversation();
+
+        document.getElementById("nextAnswer").value = "";
+        status.innerText = "";
+
+    } catch (error) {
+        console.error(error);
+        status.innerText = "AI 回應失敗，請稍後再試。";
+    } finally {
+        button.disabled = false;
+    }
+}
+
+
+// 取得 AI 教學回饋
+async function getFeedback() {
+    const button = document.getElementById("feedbackButton");
+    const continueButton = document.getElementById("continueButton");
+    const result = document.getElementById("result");
+
+    button.disabled = true;
+    continueButton.disabled = true;
+
+    result.innerText = "AI 正在分析本次對話，請稍候……";
+
+    try {
+        const response = await fetch("/feedback", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                age: document.getElementById("age").value,
+                trait: document.getElementById("trait").value,
+                situation: situations[currentSituation].description,
+                history: conversationHistory
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "回饋產生失敗");
+        }
+
+result.innerHTML = marked.parse(data.feedback);
+
+        document.getElementById("chat").style.display = "none";
+        document.getElementById("feedback").style.display = "block";
+
+    } catch (error) {
+        console.error(error);
+        result.innerText = "目前無法產生教學回饋，請確認網路及後端連線後再試一次。";
+        button.disabled = false;
+        continueButton.disabled = false;
+    }
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+</body>
+</html>
